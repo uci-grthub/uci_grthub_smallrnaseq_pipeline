@@ -13,3 +13,4 @@ multiqc_data/
 
 # pixi: track pixi.toml + pixi.lock, ignore the materialized env
 .pixi/
+benchmarks/

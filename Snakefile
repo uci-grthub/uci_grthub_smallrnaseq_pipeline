@@ -82,6 +82,8 @@ rule fastqc_raw:
     output:
         html_r1 = FASTQC_DIR + "/html/{sample}-R1_fastqc.html",
         zip_r1 = FASTQC_DIR + "/{sample}-R1_fastqc.zip"
+    benchmark:
+        "benchmarks/fastqc_raw/{sample}.tsv"
     params:
         outdir = FASTQC_DIR,
         html_dir = FASTQC_DIR + "/html"
@@ -159,6 +161,8 @@ rule cutadapt_trim:
         r1 = lambda wildcards: PAIRED_SAMPLES[wildcards.sample]
     output:
         trimmed_r1 = TRIMMED_DIR + "/{sample}.cut.R1.fastq"
+    benchmark:
+        "benchmarks/cutadapt_trim/{sample}.tsv"
     params:
         adapter = config["adapters"]["read1"],
         min_length = config["cutadapt"]["min_length"],
@@ -213,6 +217,8 @@ rule fastqc_trimmed:
     output:
         html_r1 = FASTQC_DIR + "/trimmed_html/{sample}.cut.R1_fastqc.html",
         zip_r1 = FASTQC_DIR + "/trimmed/{sample}.cut.R1_fastqc.zip"
+    benchmark:
+        "benchmarks/fastqc_trimmed/{sample}.tsv"
     params:
         outdir = FASTQC_DIR + "/trimmed",
         html_dir = FASTQC_DIR + "/trimmed_html"
@@ -247,6 +253,8 @@ rule create_summary:
                sample=PAIRED_SAMPLES.keys())
     output:
         OUTPUT_DIR + "/processing_summary.txt"
+    benchmark:
+        "benchmarks/create_summary/create_summary.tsv"
     params:
         sample_list = list(PAIRED_SAMPLES.keys()),
         fastqc_dir = FASTQC_DIR,
@@ -303,6 +311,8 @@ rule multiqc:
                sample=PAIRED_SAMPLES.keys())
     output:
         report = OUTPUT_DIR + "/multiqc_report.html"
+    benchmark:
+        "benchmarks/multiqc/multiqc.tsv"
     params:
         output_dir = OUTPUT_DIR
     threads: 2
@@ -345,6 +355,8 @@ rule parse_mirna:
     output:
         long = RESULTS_DIR + "/miRNA_counts_grouped_on_mature_long.csv",
         wide = RESULTS_DIR + "/miRNA_counts_grouped_on_mature.csv"
+    benchmark:
+        "benchmarks/parse_mirna/parse_mirna.tsv"
     log:
         LOGS_DIR + "/parse_mirna.log"
     shell:
@@ -363,6 +375,8 @@ rule report:
         counts = RESULTS_DIR + "/miRNA_counts_grouped_on_mature.csv"
     output:
         pdf = OUTPUT_DIR + "/SmallRNA_Project_Report.pdf"
+    benchmark:
+        "benchmarks/report/report.tsv"
     params:
         fastq_dir = FASTQ_DIR,
         clc_version = "v25",
